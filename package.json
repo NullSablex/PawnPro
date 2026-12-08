@@ -404,7 +404,7 @@
     "package:pre": "npm run bundle && npx @vscode/vsce package --pre-release --no-dependencies --no-yarn && node scripts/repack-vsix.js"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/vscode": "1.106.0",
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
