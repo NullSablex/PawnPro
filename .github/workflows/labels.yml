@@ -1,27 +1,45 @@
 name: Labels
 
-on:
-  push:
-    branches:
-      - master
-    paths:
-      - .github/labels.yml
+# Rotula issues e PRs a partir do .github/labels.json: o tipo pelo título no
+# padrão Conventional Commits, a área pelos arquivos que o PR altera ou pela
+# área escolhida no formulário da issue, mais segurança, dependências, docs, CI
+# e testes. Um push no labels.json sincroniza a lista de rótulos; a execução
+# manual também rotula tudo o que está aberto. O pull_request_target roda o
+# script da branch base e nunca faz checkout do código do PR.
 
-permissions:
-  contents: read
+on:
+  issues:
+    types: [opened, edited, reopened]
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [master]
+    paths: [.github/labels.json]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: labels-${{ github.event.issue.number || github.event.pull_request.number || github.ref }}
 
 jobs:
-  sync:
+  label:
+    name: Rotular
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
+      contents: read
       issues: write
       pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: EndBug/label-sync@52074158190acb45f3077f9099fea818aa43f97a # v2.3.3
         with:
-          config-file: .github/labels.yml
-          delete-other-labels: false
+          persist-credentials: false
+          sparse-checkout: .github
+      - name: Aplicar rótulos
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MODE: ${{ github.event_name == 'issues' && 'issue' || github.event_name == 'pull_request_target' && 'pr' || github.event_name == 'push' && 'sync' || 'backfill' }}
+          ACTION: ${{ github.event.action }}
+          NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+        run: python3 -I .github/labeler.py "$MODE" $NUMBER

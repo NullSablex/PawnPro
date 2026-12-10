@@ -1,6 +1,6 @@
 name: Sugerir um recurso
 description: Propor uma funcionalidade ou melhoria.
-labels: ["feat"]
+labels: ["enhancement"]
 body:
   - type: markdown
     attributes:

@@ -1,6 +1,6 @@
 name: Relatar um bug
 description: Comportamento incorreto na extensão ou no motor.
-labels: ["fix"]
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
@@ -75,5 +75,22 @@ body:
       label: Logs
       description: Conteúdo relevante de **Output → PawnPro Engine** (será formatado como código).
       render: shell
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      description: Parte do projeto a que se refere.
+      options:
+        - "Compilação"
+        - "Servidor (RCON, logs)"
+        - "Interface e configurações"
+        - "IntelliSense e diagnósticos"
+        - "Depuração"
+        - "Formatação"
+        - "Idiomas (i18n)"
+        - "Não sei / geral"
     validations:
       required: false
